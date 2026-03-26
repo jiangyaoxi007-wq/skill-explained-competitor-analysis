@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>competitor-analysis · Skill 解析</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    background: #f0f4f8;
+    color: #1e293b;
+    min-height: 100vh;
+    padding: 32px 16px 64px;
+  }
+  .page { max-width: 960px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+    border-radius: 16px;
+    padding: 40px 48px;
+    margin-bottom: 24px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .header::after {
+    content: ''; position: absolute; bottom: -60px; left: 30%;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header-badges { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.9); position: relative; z-index: 1;
+  }
+  .header h1 {
+    font-size: 36px; font-weight: 700; letter-spacing: -0.5px;
+    margin-bottom: 12px; position: relative; z-index: 1;
+  }
+  .header h1 .skill-name { color: #93c5fd; }
+  .header-desc {
+    font-size: 18px; line-height: 1.6; color: rgba(255,255,255,0.85);
+    max-width: 680px; position: relative; z-index: 1;
+  }
+
+  /* Section */
+  .section {
+    background: white; border-radius: 12px; padding: 32px 40px;
+    margin-bottom: 20px; border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px; padding-bottom: 16px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .section-icon {
+    width: 40px; height: 40px; border-radius: 10px; background: #eff6ff;
+    display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+  }
+  .section-title { font-size: 20px; font-weight: 600; color: #0f172a; }
+  .section-subtitle { font-size: 14px; color: #64748b; margin-top: 2px; }
+
+  /* Tags */
+  .trigger-group { margin-bottom: 20px; }
+  .trigger-group-label {
+    font-size: 13px; font-weight: 600; color: #64748b;
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+  .tag-keyword { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+  .tag-scenario { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+  .tag-negative { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+  /* Mechanism */
+  .mechanism-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .mechanism-card {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px;
+  }
+  .mechanism-card-title {
+    font-size: 13px; font-weight: 600; color: #94a3b8;
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;
+  }
+  .mechanism-card-content { font-size: 15px; color: #334155; line-height: 1.6; }
+
+  /* Flow */
+  .flow-diagram {
+    display: flex; align-items: center; gap: 0;
+    padding: 20px 0; overflow-x: auto; flex-wrap: nowrap;
+    justify-content: center;
+  }
+  .flow-node {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    flex-shrink: 0; min-width: 80px; max-width: 100px;
+  }
+  .flow-node-circle {
+    width: 52px; height: 52px; border-radius: 50%; background: #2563eb;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: white; box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+  }
+  .flow-node-label { font-size: 11px; font-weight: 500; color: #475569; text-align: center; line-height: 1.3; }
+  .flow-arrow { flex-shrink: 0; color: #94a3b8; font-size: 20px; padding: 0 4px; margin-bottom: 18px; }
+
+  /* Steps */
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+  .step {
+    display: flex; gap: 20px; background: #f8fafc;
+    border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 24px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .step:hover { border-color: #bfdbfe; box-shadow: 0 4px 16px rgba(37,99,235,0.08); }
+  .step-number {
+    flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+    background: #2563eb; color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; margin-top: 2px;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+  }
+  .step-content { flex: 1; }
+  .step-title { font-size: 16px; font-weight: 600; color: #0f172a; margin-bottom: 6px; }
+  .step-desc { font-size: 14px; color: #475569; line-height: 1.6; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 500;
+  }
+  .chip-green { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .chip-yellow { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  .chip-blue { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
+
+  /* Sub-functions */
+  .func-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .func-card {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 18px 20px; transition: border-color 0.2s;
+  }
+  .func-card:hover { border-color: #93c5fd; }
+  .func-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .func-card-num {
+    width: 24px; height: 24px; border-radius: 50%; background: #2563eb;
+    color: white; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .func-card-title { font-size: 14px; font-weight: 600; color: #0f172a; }
+  .func-card-trigger { font-size: 12px; color: #64748b; margin-bottom: 8px; font-style: italic; }
+  .func-card-body { font-size: 13px; color: #475569; line-height: 1.5; }
+
+  /* Tools */
+  .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .tool-card {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 16px 20px; display: flex; align-items: flex-start; gap: 12px;
+    transition: border-color 0.2s;
+  }
+  .tool-card:hover { border-color: #93c5fd; }
+  .tool-icon { font-size: 28px; flex-shrink: 0; }
+  .tool-name { font-size: 14px; font-weight: 600; color: #0f172a; margin-bottom: 4px; }
+  .tool-desc { font-size: 12px; color: #64748b; line-height: 1.4; }
+  .tool-required { display: inline-block; background: #fef3c7; color: #92400e; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 500; margin-top: 4px; }
+  .tool-optional { display: inline-block; background: #f0fdf4; color: #166534; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 500; margin-top: 4px; }
+
+  /* Output */
+  .output-preview {
+    background: #1e293b; border-radius: 10px; padding: 20px 24px;
+    color: #e2e8f0; font-family: 'SF Mono','Monaco','Cascadia Code',monospace;
+    font-size: 13px; line-height: 1.7; margin-bottom: 16px;
+  }
+  .output-preview .path { color: #93c5fd; }
+  .output-preview .comment { color: #64748b; }
+  .output-format-list { display: flex; flex-wrap: wrap; gap: 12px; }
+  .output-format {
+    display: flex; align-items: center; gap: 8px;
+    background: #eff6ff; border: 1px solid #bfdbfe;
+    border-radius: 8px; padding: 10px 16px;
+    font-size: 14px; color: #1d4ed8; font-weight: 500;
+  }
+
+  /* Warnings */
+  .warning-list { display: flex; flex-direction: column; gap: 12px; }
+  .warning-item {
+    display: flex; gap: 14px;
+    background: #fffbeb; border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b; border-radius: 8px; padding: 14px 18px;
+  }
+  .warning-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .warning-title { font-size: 14px; font-weight: 600; color: #92400e; margin-bottom: 4px; }
+  .warning-desc { font-size: 13px; color: #78350f; line-height: 1.5; }
+
+  /* Callout box */
+  .callout {
+    background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0ea5e9;
+    border-radius: 8px; padding: 14px 18px;
+    font-size: 14px; color: #0c4a6e; line-height: 1.6; margin-bottom: 16px;
+  }
+
+  /* Relation */
+  .relation-diagram {
+    display: flex; align-items: center; justify-content: center; gap: 0;
+    padding: 24px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;
+  }
+  .rel-node {
+    text-align: center; flex-shrink: 0; padding: 14px 18px;
+    border-radius: 10px; min-width: 140px;
+  }
+  .rel-node.primary { background: #2563eb; color: white; box-shadow: 0 4px 16px rgba(37,99,235,0.3); }
+  .rel-node.secondary { background: #e0f2fe; border: 2px solid #0ea5e9; color: #0c4a6e; }
+  .rel-node-icon { font-size: 28px; margin-bottom: 6px; }
+  .rel-node-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .rel-node-desc { font-size: 11px; opacity: 0.8; }
+  .rel-arrow { flex-shrink: 0; padding: 0 12px; color: #94a3b8; font-size: 14px; text-align: center; }
+  .rel-arrow-label { font-size: 11px; color: #64748b; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 24px; color: #94a3b8; font-size: 13px; }
+  .footer strong { color: #64748b; }
+  code { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px; padding: 1px 6px; font-size: 12px; color: #475569; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-badges">
+      <span class="badge">🧩 Skill</span>
+      <span class="badge">📦 v1.4.0</span>
+      <span class="badge">🎨 设计师视角</span>
+    </div>
+    <h1>解析 · <span class="skill-name">competitor-analysis</span></h1>
+    <p class="header-desc">从产品体验设计师视角，系统化地分析竞品的用户体验、视觉设计、交互模式，帮助快速洞察设计趋势、指导设计决策。</p>
+  </header>
+
+  <!-- Trigger Scenarios -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">⚡</div>
+      <div>
+        <div class="section-title">触发场景</div>
+        <div class="section-subtitle">什么时候应该使用这个技能</div>
+      </div>
+    </div>
+
+    <div class="trigger-group">
+      <div class="trigger-group-label">触发关键词</div>
+      <div class="tags">
+        <span class="tag tag-keyword">竞品分析</span>
+        <span class="tag tag-keyword">对比竞品</span>
+        <span class="tag tag-keyword">体验设计分析</span>
+        <span class="tag tag-keyword">视觉设计分析</span>
+        <span class="tag tag-keyword">交互设计分析</span>
+        <span class="tag tag-keyword">UI/UX分析</span>
+        <span class="tag tag-keyword">competitor analysis</span>
+        <span class="tag tag-keyword">产品更新追踪</span>
+        <span class="tag tag-keyword">视觉改版分析</span>
+        <span class="tag tag-keyword">收集竞品信息</span>
+      </div>
+    </div>
+
+    <div class="trigger-group">
+      <div class="trigger-group-label">适用情境</div>
+      <div class="tags">
+        <span class="tag tag-scenario">分析某 SaaS 产品的 UX 体验</span>
+        <span class="tag tag-scenario">对比两款 B 端产品的信息架构</span>
+        <span class="tag tag-scenario">竞品改版后追踪视觉变化</span>
+        <span class="tag tag-scenario">提取竞品设计亮点作为设计参考</span>
+        <span class="tag tag-scenario">为产品设计决策提供竞品依据</span>
+      </div>
+    </div>
+
+    <div class="trigger-group">
+      <div class="trigger-group-label">不适用情境</div>
+      <div class="tags">
+        <span class="tag tag-negative">分析竞品技术实现</span>
+        <span class="tag tag-negative">研究竞品商业模式</span>
+        <span class="tag tag-negative">分析竞品底层架构</span>
+        <span class="tag tag-negative">纯财务/用户量数据分析</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mechanism -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">🔧</div>
+      <div>
+        <div class="section-title">工作原理</div>
+        <div class="section-subtitle">核心机制与技术思路</div>
+      </div>
+    </div>
+
+    <div class="mechanism-grid">
+      <div class="mechanism-card">
+        <div class="mechanism-card-title">核心问题</div>
+        <div class="mechanism-card-content">设计师需要快速理解竞品的体验优劣，但手动分析繁琐且容易遗漏关键维度，缺乏结构化输出。</div>
+      </div>
+      <div class="mechanism-card">
+        <div class="mechanism-card-title">解决思路</div>
+        <div class="mechanism-card-content">提供 5 个专项分析模块（UX/视觉/交互/更新追踪/改版），每个模块有标准化的分析框架和输出模板。</div>
+      </div>
+      <div class="mechanism-card">
+        <div class="mechanism-card-title">关键假设</div>
+        <div class="mechanism-card-content">分析目标是真实产品页面；使用者具备基本的设计语感；分析结果用于设计决策而非商业战略。</div>
+      </div>
+      <div class="mechanism-card">
+        <div class="mechanism-card-title">设计取舍</div>
+        <div class="mechanism-card-content">聚焦设计洞察而非全面覆盖；技术细节和商业模式不在分析范围内；好的分析"有洞察、可落地、能启发决策"。</div>
+      </div>
+    </div>
+
+    <div class="trigger-group-label" style="margin-bottom:16px;">执行流程概览</div>
+    <div class="flow-diagram">
+      <div class="flow-node">
+        <div class="flow-node-circle">🎯</div>
+        <div class="flow-node-label">识别分析目标</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-circle">🌐</div>
+        <div class="flow-node-label">Browser Agent 体验产品</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-circle">📐</div>
+        <div class="flow-node-label">结构化分析</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-circle">🖼️</div>
+        <div class="flow-node-label">配图标注（可选）</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-circle">📝</div>
+        <div class="flow-node-label">输出分析报告</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sub-functions -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">🗂️</div>
+      <div>
+        <div class="section-title">五大分析模块</div>
+        <div class="section-subtitle">每个模块有独立触发词和标准化输出模板</div>
+      </div>
+    </div>
+
+    <div class="func-grid">
+      <div class="func-card">
+        <div class="func-card-header">
+          <div class="func-card-num">1</div>
+          <div class="func-card-title">用户体验快速分析</div>
+        </div>
+        <div class="func-card-trigger">触发：「分析 XXX 的用户体验」「对比几个产品的体验」</div>
+        <div class="func-card-body">第一印象评估 → 核心任务流程 → 信息架构（B端必做）→ 关键体验指标 → 设计亮点/痛点 Top3</div>
+      </div>
+      <div class="func-card">
+        <div class="func-card-header">
+          <div class="func-card-num">2</div>
+          <div class="func-card-title">视觉设计分析</div>
+        </div>
+        <div class="func-card-trigger">触发：「分析 XXX 的视觉设计」「用了什么设计风格」</div>
+        <div class="func-card-body">整体风格识别 → 配色/字体/布局/组件 → 视觉亮点与差异化</div>
+      </div>
+      <div class="func-card">
+        <div class="func-card-header">
+          <div class="func-card-num">3</div>
+          <div class="func-card-title">交互设计分析</div>
+        </div>
+        <div class="func-card-trigger">触发：「交互设计怎么样」「分析操作流程」</div>
+        <div class="func-card-body">导航方式 → 操作方式 → 微交互细节（按钮反馈/Hover/加载/空状态）</div>
+      </div>
+      <div class="func-card">
+        <div class="func-card-header">
+          <div class="func-card-num">4</div>
+          <div class="func-card-title">产品更新追踪</div>
+        </div>
+        <div class="func-card-trigger">触发：「竞品最近更新了什么」「追踪设计变化」</div>
+        <div class="func-card-body">设计相关更新 → 用户对新设计的评价反馈</div>
+      </div>
+      <div class="func-card">
+        <div class="func-card-header">
+          <div class="func-card-num">5</div>
+          <div class="func-card-title">视觉改版追踪</div>
+        </div>
+        <div class="func-card-trigger">触发：「竞品改版了」「分析新设计」</div>
+        <div class="func-card-body">改版前后对比（配色/布局/组件/风格）→ 设计趋势识别</div>
+      </div>
+      <div class="func-card">
+        <div class="func-card-header">
+          <div class="func-card-num">+</div>
+          <div class="func-card-title">B端产品专项分析</div>
+        </div>
+        <div class="func-card-trigger">触发：需要全面了解 B 端企业级功能时（可选）</div>
+        <div class="func-card-body">详见 <code>references/b2b-product-analysis.md</code>，日常分析不需要。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Steps -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">📋</div>
+      <div>
+        <div class="section-title">执行步骤</div>
+        <div class="section-subtitle">以「用户体验分析」为例的详细流程</div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <div class="step-title">识别分析意图与目标产品</div>
+          <div class="step-desc">从用户输入中判断触发哪个分析模块（UX / 视觉 / 交互 / 更新追踪 / 改版），确认目标竞品名称和分析范围。如需全面分析，与用户确认优先级维度。</div>
+          <div class="chips">
+            <span class="chip chip-blue">📌 输出：明确分析维度 + 目标产品</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <div class="step-title">Browser Agent 实地体验产品</div>
+          <div class="step-desc">启动 <code>browser_agent</code> 访问产品官网或 Demo，完成 1-2 个核心任务，记录：第一印象、操作流畅度、视觉关键特点（配色/字体/布局）、交互细节、信息架构（导航结构、Tab 数量、层级深度）。</div>
+          <div class="chips">
+            <span class="chip chip-green">✅ 产出：真实体验数据 + 设计观察记录</span>
+            <span class="chip chip-yellow">⚠ 重点：记录信息架构层级（B端必做）</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <div class="step-title">按框架结构化分析数据</div>
+          <div class="step-desc">将体验数据套入对应分析框架。例如 UX 分析：第一印象（各维度 1-5 星）→ 3-5 个核心任务步骤数 → 信息架构层级 → 学习成本/操作效率/容错性 → 亮点/痛点 Top3。每个亮点/痛点需推断设计意图并给出对我们产品的具体启示。</div>
+          <div class="chips">
+            <span class="chip chip-green">✅ 产出：结构化分析数据</span>
+            <span class="chip chip-blue">📌 模板：references/output-templates.md</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <div class="step-title">判断是否需要配图标注</div>
+          <div class="step-desc">若用户要求「真实功能界面截图」「图上标重点区域」，或当前分析需截图支撑观点，则调用 <code>competitor-ui-annotation</code> 技能处理「找图→筛图→标注」流程。如果只需文字分析，跳过此步。</div>
+          <div class="chips">
+            <span class="chip chip-yellow">⚠ 注意：营销图/说明图不算真实功能界面</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">5</div>
+        <div class="step-content">
+          <div class="step-title">生成分析报告</div>
+          <div class="step-desc">按照 <code>references/output-templates.md</code> 中对应模板的格式，将分析结果整理为可读报告。强调关键设计洞察，每条洞察要「描述现象 + 推断意图 + 给出启示」，控制在 3 行内。</div>
+          <div class="chips">
+            <span class="chip chip-green">✅ 产出：简洁、可操作的竞品分析报告</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tools -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">🛠️</div>
+      <div>
+        <div class="section-title">工具依赖</div>
+        <div class="section-subtitle">执行过程中依赖的外部工具和协作技能</div>
+      </div>
+    </div>
+    <div class="tools-grid">
+      <div class="tool-card">
+        <div class="tool-icon">🌐</div>
+        <div>
+          <div class="tool-name">browser_agent</div>
+          <div class="tool-desc">访问产品官网、Demo 或真实界面，采集第一手体验数据</div>
+          <span class="tool-required">必须</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">📌</div>
+        <div>
+          <div class="tool-name">competitor-ui-annotation</div>
+          <div class="tool-desc">负责找图→筛图→热区标注，当需要真实功能截图时调用</div>
+          <span class="tool-optional">按需调用</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">📄</div>
+        <div>
+          <div class="tool-name">output-templates.md</div>
+          <div class="tool-desc">5 个分析模块对应的标准化输出模板，每次生成报告必读</div>
+          <span class="tool-required">必须</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🔍</div>
+        <div>
+          <div class="tool-name">Wayback Machine</div>
+          <div class="tool-desc">改版追踪时，用于对比改版前的历史界面截图</div>
+          <span class="tool-optional">改版追踪时</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">📊</div>
+        <div>
+          <div class="tool-name">data-sources.md</div>
+          <div class="tool-desc">常用竞品信息来源清单（G2、Capterra、Reddit 等）</div>
+          <span class="tool-optional">可选</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">📐</div>
+        <div>
+          <div class="tool-name">b2b-product-analysis.md</div>
+          <div class="tool-desc">B 端企业级产品专项分析框架，日常分析不需要</div>
+          <span class="tool-optional">B端专项</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skill Collaboration -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">🔗</div>
+      <div>
+        <div class="section-title">技能协作关系</div>
+        <div class="section-subtitle">competitor-analysis 与周边技能的职责边界</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      📌 <strong>职责边界原则：</strong><code>competitor-analysis</code> 负责「分析」，<code>competitor-ui-annotation</code> 负责「配图」，两者可以独立触发，也可以链式调用。
+    </div>
+
+    <div class="relation-diagram">
+      <div class="rel-node secondary">
+        <div class="rel-node-icon">📌</div>
+        <div class="rel-node-name">competitor-ui-annotation</div>
+        <div class="rel-node-desc">找真实截图<br>标注热区</div>
+      </div>
+      <div class="rel-arrow">
+        <div>→ 配图结果 →</div>
+        <div class="rel-arrow-label">需要截图时</div>
+      </div>
+      <div class="rel-node primary">
+        <div class="rel-node-icon">🎯</div>
+        <div class="rel-node-name">competitor-analysis</div>
+        <div class="rel-node-desc">体验分析<br>视觉/交互洞察</div>
+      </div>
+      <div class="rel-arrow">
+        <div>→ 分析素材 →</div>
+        <div class="rel-arrow-label">五要素分析时</div>
+      </div>
+      <div class="rel-node secondary">
+        <div class="rel-node-icon">📊</div>
+        <div class="rel-node-name">ux-five-elements</div>
+        <div class="rel-node-desc">战略/范围/结构<br>框架/表现层分析</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Output -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">📦</div>
+      <div>
+        <div class="section-title">输出产物</div>
+        <div class="section-subtitle">技能执行后的交付结果</div>
+      </div>
+    </div>
+
+    <div class="output-preview">
+      <span class="comment"># 典型输出（直接在对话中输出，无固定文件路径）</span><br>
+      <span class="path">Markdown 分析报告</span>  → 含亮点/痛点/信息架构/星级评分<br>
+      <span class="path">HTML 竞品分析报告</span>   → 可选，用于分享或存档<br>
+      <span class="path">对比表格</span>           → 多产品横向对比时使用
+    </div>
+
+    <div class="output-format-list">
+      <div class="output-format">📝 Markdown 报告（默认）</div>
+      <div class="output-format">📊 HTML 可视化报告（可选）</div>
+      <div class="output-format">📋 对比表格</div>
+      <div class="output-format">🖼️ 标注截图（搭配 ui-annotation）</div>
+    </div>
+  </section>
+
+  <!-- Warnings -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-icon">⚠️</div>
+      <div>
+        <div class="section-title">局限与注意</div>
+        <div class="section-subtitle">边界条件、常见易错点与最佳实践</div>
+      </div>
+    </div>
+    <div class="warning-list">
+      <div class="warning-item">
+        <div class="warning-icon">⚠️</div>
+        <div>
+          <div class="warning-title">配图不能用营销图代替真实功能界面</div>
+          <div class="warning-desc">当分析需要体验截图时，必须调用 competitor-ui-annotation，而不是直接使用官网宣传图或概念图，否则标注区域和体验描述会严重失准。</div>
+        </div>
+      </div>
+      <div class="warning-item">
+        <div class="warning-icon">⚠️</div>
+        <div>
+          <div class="warning-title">亮点/痛点不能只描述现象</div>
+          <div class="warning-desc">每条亮点或痛点必须包含「现象描述 + 设计意图推断 + 对我们的具体启示」，控制在 3 行内。只有现象描述的分析价值很低。</div>
+        </div>
+      </div>
+      <div class="warning-item">
+        <div class="warning-icon">⚠️</div>
+        <div>
+          <div class="warning-title">B 端信息架构分析是必做项</div>
+          <div class="warning-desc">分析 B 端产品的用户体验时，信息架构分析（导航结构、Tab 数量、层级深度）是必做步骤，不能跳过，这是 B 端体验的核心差异来源。</div>
+        </div>
+      </div>
+      <div class="warning-item">
+        <div class="warning-icon">⚠️</div>
+        <div>
+          <div class="warning-title">商业模式和技术实现不在范围内</div>
+          <div class="warning-desc">此技能专注设计体验视角。如果用户需要分析商业策略、技术实现或竞争格局，应使用其他专项技能（如 industry-research）。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <strong>技能路径：</strong> <code>~/.codeflicker/skills/competitor-analysis/SKILL.md</code>
+    &nbsp;·&nbsp;
+    由 <strong>skill-explainer</strong> 生成于 2026-03-26
+  </footer>
+
+</div>
+</body>
+</html>
